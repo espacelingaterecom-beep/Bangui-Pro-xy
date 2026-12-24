@@ -151,12 +151,6 @@ fun AdminDashboardScreen(
             ) {
                 AdminKpiCard(label = "À valider", value = pendingArtisansCount.toString(), modifier = Modifier.weight(1f))
                 AdminKpiCard(label = "Signalés", value = flaggedReviewsCount.toString(), modifier = Modifier.weight(1f))
-                AdminKpiCard(
-                    label = "Confirmé",
-                    value = formatFcfa(confirmedVolume).replace(" FCFA", ""),
-                    suffix = "FCFA",
-                    modifier = Modifier.weight(1.3f),
-                )
             }
         }
 
@@ -173,12 +167,6 @@ fun AdminDashboardScreen(
                 text = { Text("${s.adminReviews} (${flaggedReviewsCount})", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.testTag("admin_tab_reviews"),
             )
-            Tab(
-                selected = selectedTab == 2,
-                onClick = { selectedTab = 2 },
-                text = { Text(s.adminPayments, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                modifier = Modifier.testTag("admin_tab_payments"),
-            )
         }
 
         AnimatedContent(
@@ -192,12 +180,11 @@ fun AdminDashboardScreen(
                     onSetValidation = onSetValidation,
                     onSetSubscription = onSetSubscription,
                 )
-                1 -> AdminReviewsTab(
+                else -> AdminReviewsTab(
                     reviews = reviews,
                     artisanNameFor = { id -> artisans.firstOrNull { it.id == id }?.name ?: "Artisan" },
                     onSetReviewHidden = onSetReviewHidden,
                 )
-                else -> AdminPaymentsTab(missions = missions)
             }
         }
     }

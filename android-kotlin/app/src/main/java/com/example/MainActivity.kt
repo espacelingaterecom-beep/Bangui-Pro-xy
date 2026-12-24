@@ -83,6 +83,10 @@ import com.example.ui.screens.ArtisanFeedScreen
 import com.example.ui.screens.ArtisanJobsScreen
 import com.example.ui.screens.ArtisanSignupScreen
 import com.example.ui.screens.ChatScreen
+import com.example.ui.screens.CommunityFeed
+import com.example.ui.screens.ProfilePage
+import com.example.ui.screens.TwoTabs
+import com.example.data.ValidationStatus
 import com.example.ui.screens.ClientFeedScreen
 import com.example.ui.screens.ClientMissionsScreen
 import com.example.ui.screens.ClientSignupScreen
@@ -496,6 +500,9 @@ private fun RouteContent(
         AppRoute.Portal, is AppRoute.RoleLogin -> Unit
 
         AppRoute.ClientSignup -> {
+            TwoTabs("Mon profil", "Informations", {
+                ProfilePage("client:${state.session.phone}", state.session.clientName.ifBlank { "Mon profil" }, viewModel::copySinglePhoto)
+            }, {
             ClientSignupScreen(
                 session = state.session,
                 themeMode = state.themeMode,
@@ -504,6 +511,7 @@ private fun RouteContent(
                 onLogout = viewModel::logout,
                 onBack = viewModel::goBack,
             )
+            })
         }
 
         AppRoute.ClientFeed -> {
@@ -517,6 +525,10 @@ private fun RouteContent(
                     onBack = viewModel::goBack,
                 )
             } else {
+                TwoTabs("Communauté", "Demandes", {
+                    CommunityFeed("client:${state.session.phone}", state.session.clientName, state.artisans.filter { it.validation == ValidationStatus.APPROVED }, state.needPosts,
+                        onOpenArtisan = { viewModel.navigateTo(AppRoute.ArtisanDetail(it)) })
+                }, {
                 ClientFeedScreen(
                     clientName = state.session.clientName,
                     clientQuartier = state.session.clientQuartier,
@@ -532,6 +544,7 @@ private fun RouteContent(
                     onOpenMission = { missionId -> viewModel.navigateTo(AppRoute.MissionDetail(missionId)) },
                     artisanForId = state::artisanForId,
                 )
+                })
             }
         }
 
@@ -573,6 +586,7 @@ private fun RouteContent(
         is AppRoute.ArtisanDetail -> {
             val artisan = state.artisans.firstOrNull { it.id == route.artisanId }
             if (artisan != null) {
+                TwoTabs("Profil", "Détails et demande", { ProfilePage("artisan:${artisan.id}", artisan.name) }, {
                 ArtisanDetailScreen(
                     artisan = artisan,
                     distanceKm = state.distanceFor(artisan),
@@ -584,6 +598,7 @@ private fun RouteContent(
                     onFeedback = viewModel::showFeedback,
                     onBack = viewModel::goBack,
                 )
+                })
             } else {
                 LaunchedEffect(Unit) { viewModel.navigateTo(AppRoute.Directory) }
             }
@@ -637,6 +652,8 @@ private fun RouteContent(
         }
 
         AppRoute.ArtisanSignup -> {
+            val me = state.myArtisan
+            val form: @Composable () -> Unit = {
             ArtisanSignupScreen(
                 existing = state.myArtisan,
                 sessionPhone = state.session.phone,
@@ -650,6 +667,10 @@ private fun RouteContent(
                 onLogout = viewModel::logout,
                 onBack = viewModel::goBack,
             )
+            }
+            if (me == null) form() else TwoTabs("Mon profil", "Informations", {
+                ProfilePage("artisan:${me.id}", me.name, viewModel::copySinglePhoto)
+            }, form)
         }
 
         AppRoute.ArtisanFeed -> {
@@ -669,6 +690,9 @@ private fun RouteContent(
                     onBack = viewModel::goBack,
                 )
             } else {
+                TwoTabs("Communauté", "Demandes", {
+                    CommunityFeed("artisan:${myArtisan.id}", myArtisan.name, state.artisans.filter { it.validation == ValidationStatus.APPROVED }, state.needPosts)
+                }, {
                 ArtisanFeedScreen(
                     myArtisan = myArtisan,
                     posts = state.needPosts,
@@ -677,6 +701,7 @@ private fun RouteContent(
                     onSubscribeNeed = viewModel::subscribeToNeedPost,
                     onSubscribePlan = viewModel::subscribeArtisanPlan,
                 )
+                })
             }
         }
 
