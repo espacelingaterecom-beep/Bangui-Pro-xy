@@ -1,0 +1,6 @@
+{
+  "name": "Bangui Pro’xy",
+  "description": "Annuaire mobile d’artisans de proximité à Bangui : recherche par quartier, carte, demande de mission, messagerie, paiements et avis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
