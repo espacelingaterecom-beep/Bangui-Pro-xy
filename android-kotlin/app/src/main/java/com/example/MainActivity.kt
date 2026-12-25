@@ -527,7 +527,7 @@ private fun RouteContent(
             } else {
                 TwoTabs("Communauté", "Demandes", {
                     CommunityFeed("client:${state.session.phone}", state.session.clientName, state.artisans.filter { it.validation == ValidationStatus.APPROVED }, state.needPosts,
-                        onOpenArtisan = { viewModel.navigateTo(AppRoute.ArtisanDetail(it)) })
+                        onOpenArtisan = { viewModel.navigateTo(AppRoute.ArtisanDetail(it)) }, reviews = state.reviews)
                 }, {
                 ClientFeedScreen(
                     clientName = state.session.clientName,
@@ -586,7 +586,8 @@ private fun RouteContent(
         is AppRoute.ArtisanDetail -> {
             val artisan = state.artisans.firstOrNull { it.id == route.artisanId }
             if (artisan != null) {
-                TwoTabs("Profil", "Détails et demande", { ProfilePage("artisan:${artisan.id}", artisan.name) }, {
+                TwoTabs("Profil", "Détails et demande", { ProfilePage("artisan:${artisan.id}", artisan.name, reviews = state.reviews,
+                    viewerKey = "client:${state.session.phone}", viewerName = state.session.clientName) }, {
                 ArtisanDetailScreen(
                     artisan = artisan,
                     distanceKm = state.distanceFor(artisan),
@@ -669,7 +670,7 @@ private fun RouteContent(
             )
             }
             if (me == null) form() else TwoTabs("Mon profil", "Informations", {
-                ProfilePage("artisan:${me.id}", me.name, viewModel::copySinglePhoto)
+                ProfilePage("artisan:${me.id}", me.name, viewModel::copySinglePhoto, state.reviews)
             }, form)
         }
 
@@ -691,7 +692,8 @@ private fun RouteContent(
                 )
             } else {
                 TwoTabs("Communauté", "Demandes", {
-                    CommunityFeed("artisan:${myArtisan.id}", myArtisan.name, state.artisans.filter { it.validation == ValidationStatus.APPROVED }, state.needPosts)
+                    CommunityFeed("artisan:${myArtisan.id}", myArtisan.name, state.artisans.filter { it.validation == ValidationStatus.APPROVED }, state.needPosts,
+                        reviews = state.reviews, onCopyPhoto = viewModel::copySinglePhoto)
                 }, {
                 ArtisanFeedScreen(
                     myArtisan = myArtisan,
